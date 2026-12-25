@@ -27,3 +27,5 @@ real/glam/host_blue.png
 .env.*
 *.pem
 *.key
+real/Wav2Lip/
+real/run/

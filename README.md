@@ -19,8 +19,9 @@ Opnieuw maken: `voice.py` (tekst + stem) -> `market.py` (cijfers) -> `mix.py` + 
 
 ### Twee versies
 - Eerste presentatrice: `scene_human.js`, `render_human.cjs`, `finish.sh`, beeldjes in `real/host/`.
-- Glamourversie: `real/glamix.py` -> `style.py` -> `glam/matte.py` -> `coeffs_glam.py` -> `talk_glam.py`, daarna
-  `scene_glam.js`, `render_glam.cjs`, `finish_glam.sh`. Dit script wacht tot de eerste video af is.
+- Glamourversie (huidige): `./finish_glam.sh` doet alles achter elkaar: `narrate.py` (stem) -> `mix.py` -> `real/coeffs_glam.py`
+  en `real/base.py` (hoofdbeweging) -> `real/lips.py` (lippen rechtstreeks uit het geluid) -> `scene_glam.js` -> mp4.
+  `real/sync.py` meet hoe goed mond en stem gelijk lopen. Het portret komt uit `real/glamix.py` -> `style.py` -> `glam/matte.py`.
 - `scene.js` + `render.cjs`: eerdere, geanimeerde 3D-versie. Gebruikt "brunette.glb" uit met4citizen/TalkingHead
   (Ready Player Me, CC BY-NC 4.0), die niet in deze repository zit.
 
@@ -34,3 +35,11 @@ Video's, geluid, modellen en pakketten staan er bewust niet in (zie `.gitignore`
 - Gewichten in `real/w/`, met links vanuit `SadTalker/checkpoints` en `SadTalker/gfpgan/weights`:
   StyleGAN2-FFHQ en GFPGANv1.4 (GFPGAN-releases), SadTalker 256 en mappings (SadTalker v0.0.2-rc),
   detectie, landmarks en parsing (xinntao/facexlib), BiRefNet-portrait en u2net_human_seg (danielgatis/rembg).
+- Stem 4 van de glamourversie: `sherpa-onnx-supertonic-3-tts-int8-2026-05-11` (release `tts-models`) en `sherpa-onnx-whisper-small`
+  (release `asr-models`) van k2-fsa/sherpa-onnx, uitgepakt in `voice/new/`. Pakketten: `sherpa-onnx`, `librosa`, `soundfile`.
+- Lipsync: justinjohn0306/Wav2Lip in `real/Wav2Lip`, `wav2lip_gan.pth` uit de release `models` in `real/w/`.
+
+### Let op bij commercieel gebruik
+- Wav2Lip staat alleen persoonlijk en niet-commercieel gebruik toe.
+- Het gezicht komt uit een model dat is getraind op FFHQ (CC BY-NC-SA).
+- Het Supertonic-model valt onder OpenRAIL-M.

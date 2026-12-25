@@ -5,7 +5,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-const W=1920,H=1080,UP='#2ff0b8',DN='#ff5a7d',CY='#62d8ff',GOLD='#ffb545';
+const FPS=25;let NF=0;const W=1920,H=1080,UP='#2ff0b8',DN='#ff5a7d',CY='#62d8ff',GOLD='#ffb545';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=x=>1-Math.pow(1-cl(x),4),io=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
 const nl=(n,d=0)=>n.toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
 let R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
@@ -20,7 +20,7 @@ function skyline(){const[c,x]=canv(4096,1400);let g=x.createLinearGradient(0,0,0
 const glow=(c,k)=>new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k)});
 window.init=async()=>{
  [TL,M]=await Promise.all(['build/timeline.json','build/market.json'].map(u=>fetch(u).then(q=>q.json())));
- await document.fonts.load('600 40px Inter');
+ NF=TL.frames;await document.fonts.load('600 40px Inter');
  r=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.setSize(W,H);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
  s=new T.Scene();s.background=new T.Color('#050818');s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment()).texture;s.environmentIntensity=.38;s.fog=new T.Fog('#0a1030',6,22);
  cam=new T.PerspectiveCamera(28,W/H,.05,60);
@@ -46,7 +46,7 @@ window.init=async()=>{
  panel=new T.Mesh(new T.PlaneGeometry(.76,.553),new T.MeshBasicMaterial({map:pt,transparent:true,toneMapped:false,fog:false,depthWrite:false}));s.add(panel);
  const rt=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:4});comp=new EffectComposer(r,rt);comp.addPass(new RenderPass(s,cam));comp.addPass(new UnrealBloomPass(new T.Vector2(W/2,H/2),.42,.55,1.0));comp.addPass(new OutputPass());
  const[c,x]=canv(W,H);fc=c;window.F=x;document.body.appendChild(c);
- return {}
+ return {frames:NF}
 };
 function aim(b,c,dir){const o=B[b],k=B[c];if(!o||!k)return;o.updateWorldMatrix(true,true);const a=o.getWorldPosition(V()),e=k.getWorldPosition(V()).sub(a).normalize();const q=new T.Quaternion().setFromUnitVectors(e,dir.clone().normalize());const pw=o.parent.getWorldQuaternion(new T.Quaternion()),ow=o.getWorldQuaternion(new T.Quaternion());o.quaternion.copy(pw.invert().multiply(q.multiply(ow)))}
 function rot(b,x,y,z){B[b]&&B[b].quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(x,y,z)))}
@@ -89,8 +89,8 @@ function drawPanel(t,si){const q=TL.segs[si],d=t-q.start+.2;fx.setTransform(1,0,
 const HOST=[[960,1.12,1.0],[470,1.0,1.03],[470,1.03,1.0],[470,1.0,1.03],[470,1.03,1.0],[960,1.04,1.1]];
 const CAM=[[[1.3,1.25,3.6,0,1.55],[.1,1.56,2.6,0,1.6]],[[.5,1.5,2.5,.5,1.6],[.42,1.5,2.35,.42,1.6]],[[.62,1.5,2.4,.55,1.6],[.5,1.52,2.3,.45,1.6]],[[.3,1.6,2.5,.42,1.6],[.45,1.56,2.35,.45,1.6]],[[.6,1.5,2.35,.5,1.6],[.45,1.54,2.25,.42,1.6]],[[-.25,1.6,2.4,0,1.6],[.05,1.58,2.6,0,1.6]]];
 const load=u=>new Promise((a,b)=>{const m=new Image();m.onload=()=>a(m);m.onerror=()=>b(Error(u));m.src=u});const [hc,hx]=canv(512,512),[hd,hy]=canv(512,512);
-async function host(i){const n=String(Math.min(i,1093)).padStart(4,'0');const[f,a]=await Promise.all([load(`real/glamhost/host/f${n}.jpg`),load(`real/glamhost/host/a${n}.png`)]);hx.globalCompositeOperation='source-over';hx.drawImage(f,0,0);const d=hx.getImageData(0,0,512,512);hy.filter='blur(.8px)';hy.drawImage(a,0,0);const m=hy.getImageData(0,0,512,512).data,p=d.data;for(let y=0,k=0;y<512;y++)for(let x=0;x<512;x++,k+=4){let al=cl((m[k]/255-.38)/.58);if((x<105||x>405||y<45)&&p[k+2]>p[k]+8)al*=1-cl((p[k+2]-p[k]-8)/22);p[k]*=1.09;p[k+1]*=1.07;p[k+2]*=1.04;if(y>185&&y<300&&x>120&&x<375&&p[k+2]>p[k]-12){const q=cl((p[k+2]-p[k]+12)/12)*cl((165-p[k+1])/45),l=p[k+1];p[k]=mix(p[k],l*.72,.75*q);p[k+1]=mix(l,l*1.04,q);p[k+2]=mix(p[k+2],Math.min(255,l*1.36+6),.75*q)}const side=cl((x-330)/170),sl=cl((170-x)/170),L=(p[k]+p[k+1]+p[k+2])/765,r=.13*L;p[k]=cl(p[k]*(.97-.05*sl)+r*side*120,0,255);p[k+1]=cl(p[k+1]*.97+r*(sl*150+side*20),0,255);p[k+2]=cl(p[k+2]*1.05+r*(sl*255+side*190),0,255);p[k+3]=al*255}hx.clearRect(0,0,512,512);hx.putImageData(d,0,0)}
-const FPS=25,NF=1094;window.frame=async(i)=>{const t=i/FPS,si=seg(t),q=TL.segs[si],a=si?q.start-.25:0,b=si<5?TL.segs[si+1].start-.25:NF/FPS,k=(t-a)/(b-a),C=CAM[si],e=si?1-Math.pow(1-k,2):out(t/4.2),c=C[0].map((v,j)=>mix(v,C[1][j],e));
+async function host(i){const n=String(Math.min(i,NF-1)).padStart(4,'0');const[f,a]=await Promise.all([load(`real/run/host/f${n}.jpg`),load(`real/run/host/a${n}.png`)]);hx.globalCompositeOperation='source-over';hx.drawImage(f,0,0);const d=hx.getImageData(0,0,512,512);hy.filter='blur(.8px)';hy.drawImage(a,0,0);const m=hy.getImageData(0,0,512,512).data,p=d.data;for(let y=0,k=0;y<512;y++)for(let x=0;x<512;x++,k+=4){let al=cl((m[k]/255-.38)/.58);if((x<105||x>405||y<45)&&p[k+2]>p[k]+8)al*=1-cl((p[k+2]-p[k]-8)/22);p[k]*=1.09;p[k+1]*=1.07;p[k+2]*=1.04;if(y>185&&y<300&&x>120&&x<375&&p[k+2]>p[k]-12){const q=cl((p[k+2]-p[k]+12)/12)*cl((165-p[k+1])/45),l=p[k+1];p[k]=mix(p[k],l*.72,.75*q);p[k+1]=mix(l,l*1.04,q);p[k+2]=mix(p[k+2],Math.min(255,l*1.36+6),.75*q)}const side=cl((x-330)/170),sl=cl((170-x)/170),L=(p[k]+p[k+1]+p[k+2])/765,r=.13*L;p[k]=cl(p[k]*(.97-.05*sl)+r*side*120,0,255);p[k+1]=cl(p[k+1]*.97+r*(sl*150+side*20),0,255);p[k+2]=cl(p[k+2]*1.05+r*(sl*255+side*190),0,255);p[k+3]=al*255}hx.clearRect(0,0,512,512);hx.putImageData(d,0,0)}
+window.frame=async(i)=>{const t=i/FPS,si=seg(t),q=TL.segs[si],a=si?q.start-.25:0,b=si<5?TL.segs[si+1].start-.25:NF/FPS,k=(t-a)/(b-a),C=CAM[si],e=si?1-Math.pow(1-k,2):out(t/4.2),c=C[0].map((v,j)=>mix(v,C[1][j],e));
  cam.position.set(c[0]+.008*Math.sin(t*.9),c[1]+.005*Math.sin(t*1.3),c[2]);cam.lookAt(c[3],c[4],0);
  drawPanel(t,si);
  cand.forEach(([g,m],j)=>{const k=Math.max(.001,out((t-.05-j*.045)/.7)*(1+.035*Math.sin(t*2-j*.55)));g.scale.y=k;m.scale.y=-k});
