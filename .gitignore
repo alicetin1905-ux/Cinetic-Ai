@@ -1,0 +1,29 @@
+# installed packages
+node_modules/
+v/
+__pycache__/
+# downloaded models and third-party checkouts
+voice/
+th/
+real/w/
+real/SadTalker/
+real/GFPGAN/
+real/BasicSR/
+# generated output
+build/
+*.mp4
+*.wav
+*.log
+*.npz
+*.npy
+real/host/
+real/glamhost/
+real/co/
+real/glam/co/
+real/host_blue.png
+real/glam/host_blue.png
+# secrets
+.env
+.env.*
+*.pem
+*.key
